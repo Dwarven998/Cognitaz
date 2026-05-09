@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.cognita.backend.core.SecurityUtil;
@@ -31,7 +32,12 @@ public class ProfileService {
             .orElse(null);
     }
 
-    // 3b. GET PROFILE PHOTO — loads BLOB only when explicitly needed
+    // 3b. GET PROFILE PHOTO
+    // @Transactional is REQUIRED here: profilePhoto is FetchType.LAZY on the User
+    // entity. Without this annotation, the Hibernate session closes as soon as
+    // findByEmail() returns, and getProfilePhoto() silently returns null when
+    // accessed inside the .map() — causing the photo to disappear after logout/login.
+    @Transactional(readOnly = true)
     public String getProfilePhoto(String email) {
         return userRepository.findByEmail(email)
             .filter(u -> u.getProfilePhoto() != null)
@@ -65,7 +71,6 @@ public class ProfileService {
             }
 
             byte[] bytes = file.getBytes();
-            // Only touches the profilePhoto column — password is never loaded or overwritten
             userRepository.updateProfilePhoto(email, bytes);
 
             return Base64.getEncoder().encodeToString(bytes);
