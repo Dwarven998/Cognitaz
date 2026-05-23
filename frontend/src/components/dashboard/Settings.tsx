@@ -30,7 +30,7 @@ const Settings: React.FC<SettingsProps> = ({ profile, userEmail, onProfileUpdate
 
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:8081/api/profile/edit', {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/profile/edit`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: userEmail, fullName: localFullName })
@@ -61,7 +61,7 @@ const Settings: React.FC<SettingsProps> = ({ profile, userEmail, onProfileUpdate
 
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:8081/api/profile/password', {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/profile/password`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: userEmail, newPassword: passwords.newPassword })
@@ -92,7 +92,7 @@ const Settings: React.FC<SettingsProps> = ({ profile, userEmail, onProfileUpdate
 
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:8081/api/profile/photo', {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/profile/photo`, {
         method: 'POST',
         body: formData
       });

@@ -13,7 +13,7 @@ const Profile = () => {
   // 3. FETCH PROFILE API
   useEffect(() => {
     if (user?.email) {
-      fetch(`http://localhost:8081/api/profile/${user.email}`)
+      fetch(`${process.env.REACT_APP_API_URL}/api/profile/${user.email}`)
         .then(res => res.json())
         .then(data => {
           setProfileData({ fullName: data.fullName || '', email: data.email || user.email });
@@ -42,7 +42,7 @@ const Profile = () => {
       const requestBody = { email: profileData.email, fullName: profileData.fullName };
       console.log('Sending profile update:', requestBody);
 
-      const res = await fetch('http://localhost:8081/api/profile/edit', {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/profile/edit`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody)
@@ -81,7 +81,7 @@ const Profile = () => {
       const requestBody = { email: profileData.email, newPassword };
       console.log('Sending password update:', { email: profileData.email, newPassword: '***' });
 
-      const res = await fetch('http://localhost:8081/api/profile/password', {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/profile/password`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody)
@@ -121,7 +121,7 @@ const Profile = () => {
     setIsLoading(true);
     try {
       console.log('Uploading photo for:', profileData.email);
-      const res = await fetch('http://localhost:8081/api/profile/photo', {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/profile/photo`, {
         method: 'POST',
         body: formData // Note: no 'Content-Type' header needed for FormData
       });

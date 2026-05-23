@@ -33,11 +33,11 @@ const Dashboard = () => {
     if (!resolvedEmail) return;
     localStorage.setItem('cognita_user_email', resolvedEmail);
 
-    fetch(`http://localhost:8081/api/profile/${resolvedEmail}`)
+    fetch(`${process.env.REACT_APP_API_URL}/api/profile/${resolvedEmail}`)
       .then(res => res.json())
       .then(data => setProfile(prev => ({ ...prev, fullName: data.fullName, email: data.email })));
 
-    fetch(`http://localhost:8081/api/profile/${resolvedEmail}/photo`)
+    fetch(`${process.env.REACT_APP_API_URL}/api/profile/${resolvedEmail}/photo`)
       .then(res => res.json())
       .then(data => setProfile(prev => ({ ...prev, profilePhoto: data.profilePhoto ? `data:image/png;base64,${data.profilePhoto}` : '' })));
 
@@ -45,7 +45,7 @@ const Dashboard = () => {
   }, [resolvedEmail]);
 
   const fetchAnalytics = async () => {
-    const res = await fetch(`http://localhost:8081/api/exam/history/${resolvedEmail}`);
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/exam/history/${resolvedEmail}`);
     setAnalytics(await res.json());
   };
 
@@ -99,7 +99,7 @@ const Dashboard = () => {
     };
 
     try {
-      await fetch('http://localhost:8081/api/exam/submit', {
+      await fetch(`${process.env.REACT_APP_API_URL}/api/exam/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

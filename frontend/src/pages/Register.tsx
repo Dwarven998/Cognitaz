@@ -91,7 +91,7 @@ const LoginForm = ({ onToggleMode, onSuccess }: { onToggleMode: () => void, onSu
 
     try {
       // Connects directly to the Spring Boot LOGIN API
-      const response = await fetch('http://localhost:8081/api/login', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -265,7 +265,7 @@ const RegisterForm = ({ onToggleMode, onSuccess }: { onToggleMode: () => void, o
 
     try {
       // Connects directly to the Spring Boot REGISTER API
-      const response = await fetch('http://localhost:8081/api/register', {
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
