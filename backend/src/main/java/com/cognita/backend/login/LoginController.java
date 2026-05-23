@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/login")
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3006", "http://localhost:3007"})
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3006", "http://localhost:3007", "https://cognitaz-4.onrender.com"})
 public class LoginController {
 
     @Autowired

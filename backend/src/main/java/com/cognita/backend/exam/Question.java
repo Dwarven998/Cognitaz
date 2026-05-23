@@ -1,6 +1,5 @@
 package com.cognita.backend.exam;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,40 +13,42 @@ public class Question {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String domain; // e.g., "Logic", "Science", "Math"
-
-    @Column(nullable = false, length = 1000)
-    private String stem; // The actual question
-
-    @Column(nullable = false) private String optionA;
-    @Column(nullable = false) private String optionB;
-    @Column(nullable = false) private String optionC;
-    @Column(nullable = false) private String optionD;
-
-    @Column(nullable = false)
-    private Integer correctOptionIndex; // 0=A, 1=B, 2=C, 3=D
-
-    @Column(length = 1000)
-    private String explanation;
+    private String domain; // e.g., "Mathematics", "Science"
+    private String stem; // The actual question text
+    
+    private String optionA;
+    private String optionB;
+    private String optionC;
+    private String optionD;
+    
+    private int correctOptionIndex; // 0 for A, 1 for B, 2 for C, 3 for D
+    private String explanation; // Used for Blitz mode instant feedback
 
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
     public String getDomain() { return domain; }
     public void setDomain(String domain) { this.domain = domain; }
+
     public String getStem() { return stem; }
     public void setStem(String stem) { this.stem = stem; }
+
     public String getOptionA() { return optionA; }
     public void setOptionA(String optionA) { this.optionA = optionA; }
+
     public String getOptionB() { return optionB; }
     public void setOptionB(String optionB) { this.optionB = optionB; }
+
     public String getOptionC() { return optionC; }
     public void setOptionC(String optionC) { this.optionC = optionC; }
+
     public String getOptionD() { return optionD; }
     public void setOptionD(String optionD) { this.optionD = optionD; }
-    public Integer getCorrectOptionIndex() { return correctOptionIndex; }
-    public void setCorrectOptionIndex(Integer correctOptionIndex) { this.correctOptionIndex = correctOptionIndex; }
+
+    public int getCorrectOptionIndex() { return correctOptionIndex; }
+    public void setCorrectOptionIndex(int correctOptionIndex) { this.correctOptionIndex = correctOptionIndex; }
+
     public String getExplanation() { return explanation; }
     public void setExplanation(String explanation) { this.explanation = explanation; }
 }
