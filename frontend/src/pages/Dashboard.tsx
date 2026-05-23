@@ -52,7 +52,7 @@ const Dashboard = () => {
   // 2. Start Exam Logic
   const handleStartSession = async (mode: 'BLITZ' | 'DOMAIN' | 'MOCK', domain?: string) => {
     try {
-      const url = `http://localhost:8081/api/exam/generate?mode=${mode}${domain ? `&domain=${domain}` : ''}`;
+      const url = `${process.env.REACT_APP_API_URL}/api/exam/generate?mode=${mode}${domain ? `&domain=${domain}` : ''}`;
       const res = await fetch(url);
       const questions: Question[] = await res.json();
 
