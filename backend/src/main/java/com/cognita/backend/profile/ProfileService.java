@@ -2,6 +2,9 @@ package com.cognita.backend.profile;
 
 import java.util.Base64;
 import java.util.Optional;
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,12 +15,81 @@ import com.cognita.backend.core.SecurityUtil;
 import com.cognita.backend.core.User;
 import com.cognita.backend.core.UserRepository;
 import com.cognita.backend.core.UserRepository.UserAuthProjection;
+import com.cognita.backend.exam.ExamSessionRepository;
+import com.cognita.backend.exam.ExamSession;
 
 @Service
 public class ProfileService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ExamSessionRepository sessionRepository;
+
+    // Get dynamic stats calculated server-side from exam sessions
+    public Map<String, Object> getProfileStats(String email) {
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user == null) {
+            return null;
+        }
+
+        List<ExamSession> sessions = sessionRepository.findByUserEmailOrderByCompletedAtDesc(email);
+        int totalExamsTaken = 0;
+        double totalAccuracy = 0;
+        int sp = 0;
+        int submittedCount = 0;
+
+        for (ExamSession s : sessions) {
+            if ("COMPLETED".equals(s.getStatus()) || "SUBMITTED".equals(s.getStatus())) {
+                totalExamsTaken++;
+                sp += s.getSpEarned();
+                if (s.getTotalItems() > 0) {
+                    double accuracy = (double) s.getScore() / s.getTotalItems();
+                    totalAccuracy += accuracy;
+                    submittedCount++;
+                }
+            }
+        }
+
+        int averageScore = submittedCount > 0 ? (int) Math.round((totalAccuracy / submittedCount) * 100) : 0;
+
+        // Dynamic study streak calculation based on sessions completed on consecutive days
+        int streak = 0;
+        if (!sessions.isEmpty()) {
+            java.time.LocalDate lastDate = null;
+            for (ExamSession s : sessions) {
+                if ("COMPLETED".equals(s.getStatus()) && s.getCompletedAt() != null) {
+                    java.time.LocalDate sessionDate = s.getCompletedAt().toLocalDate();
+                    if (lastDate == null) {
+                        lastDate = sessionDate;
+                        streak = 1;
+                    } else {
+                        long daysBetween = java.time.temporal.ChronoUnit.DAYS.between(sessionDate, lastDate);
+                        if (daysBetween == 1) {
+                            streak++;
+                            lastDate = sessionDate;
+                        } else if (daysBetween > 1) {
+                            break; // Streak broken
+                        }
+                    }
+                }
+            }
+        }
+
+        String rank = sp < 100 ? "Novice" : sp < 300 ? "Scholar" : sp < 500 ? "Expert" : "Grandmaster";
+
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("name", user.getFullName());
+        stats.put("fullName", user.getFullName());
+        stats.put("rank", rank);
+        stats.put("sp", sp);
+        stats.put("streak", streak);
+        stats.put("totalExamsTaken", totalExamsTaken);
+        stats.put("averageScore", averageScore);
+
+        return stats;
+    }
 
     // 3a. GET PROFILE — name & email only, no BLOB (safe for general use)
     public User getProfile(String email) {

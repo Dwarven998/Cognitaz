@@ -25,6 +25,20 @@ public class ProfileController {
     @Autowired
     private ProfileService profileService;
 
+    // Expose stats for Dashboard and Profile screens
+    @GetMapping("/stats")
+    public ResponseEntity<?> getStats(@org.springframework.web.bind.annotation.RequestHeader("Authorization") String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.badRequest().body("Missing or invalid Authorization header");
+        }
+        String email = authHeader.replace("Bearer ", "").trim();
+        java.util.Map<String, Object> stats = profileService.getProfileStats(email);
+        if (stats != null) {
+            return ResponseEntity.ok(stats);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
     // API 3a: Get Profile (name & email only — no BLOB, no 500)
     @GetMapping("/{email:.+}")
     public ResponseEntity<?> getProfile(@PathVariable String email) {
